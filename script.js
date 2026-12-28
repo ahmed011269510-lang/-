@@ -1,148 +1,205 @@
-// 1) ضع هنا رابط Web App الخاص بـ Google Apps Script بعد النشر
-const GOOGLE_SHEET_WEB_APP_URL = "https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec";
+// ===== 1. عداد تنازلي لموعد الخطوبة =====
+const EVENT_DATE = new Date("2027-02-30T19:30:00").getTime();
 
-// 2) عدّل تاريخ وساعة الخطوبة للعد التنازلي
-const EVENT_DATE = new Date("2027-05-15T20:00:00").getTime();
+const daysEl = document.getElementById("days");
+const hoursEl = document.getElementById("hours");
+const minutesEl = document.getElementById("minutes");
+const secondsEl = document.getElementById("seconds");
 
-// تفعيل الأيقونات و AOS
-lucide.createIcons();
-AOS.init({
-  duration: 750,
-  once: true,
-  offset: 40
-});
-
-// تفعيل Swiper لمعرض الصور
-new Swiper(".mySwiper", {
-  loop: true,
-  spaceBetween: 12,
-  pagination: {
-    el: ".swiper-pagination",
-    clickable: true
-  }
-});
-
-// شاشة فتح الدعوة + صوت + Confetti
-const heroGate = document.getElementById("hero-gate");
-const invitationContent = document.getElementById("invitation-content");
-const openBtn = document.getElementById("open-invitation-btn");
-const audio = document.getElementById("bg-music");
-const audioBtn = document.getElementById("audio-toggle-btn");
-let isPlaying = false;
-
-function launchConfetti() {
-  if (typeof confetti === "function") {
-    confetti({
-      particleCount: 70,
-      spread: 75,
-      origin: { y: 0.65 }
-    });
-  }
+function pad(n) {
+  return String(n).padStart(2, "0");
 }
 
-openBtn.addEventListener("click", async () => {
-  heroGate.classList.add("hidden");
-  invitationContent.classList.remove("hidden");
-  AOS.refresh();
-  launchConfetti();
-
-  try {
-    await audio.play();
-    isPlaying = true;
-    audioBtn.innerHTML = '<i data-lucide="volume-2"></i>';
-    lucide.createIcons();
-  } catch (_) {
-    // المتصفح قد يمنع التشغيل التلقائي أحيانًا حتى يضغط المستخدم على زر الصوت
-  }
-});
-
-audioBtn.addEventListener("click", async () => {
-  if (!isPlaying) {
-    await audio.play().catch(() => {});
-    isPlaying = true;
-    audioBtn.innerHTML = '<i data-lucide="volume-2"></i>';
-  } else {
-    audio.pause();
-    isPlaying = false;
-    audioBtn.innerHTML = '<i data-lucide="volume-x"></i>';
-  }
-  lucide.createIcons();
-});
-
-// تحديث العداد التنازلي كل ثانية
 function updateCountdown() {
   const diff = EVENT_DATE - Date.now();
-  if (diff <= 0) return;
-
-  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-  const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-  const minutes = Math.floor((diff / (1000 * 60)) % 60);
-  const seconds = Math.floor((diff / 1000) % 60);
-
-  document.getElementById("days").textContent = String(days).padStart(2, "0");
-  document.getElementById("hours").textContent = String(hours).padStart(2, "0");
-  document.getElementById("minutes").textContent = String(minutes).padStart(2, "0");
-  document.getElementById("seconds").textContent = String(seconds).padStart(2, "0");
+  if (diff <= 0) {
+    daysEl.textContent = hoursEl.textContent = minutesEl.textContent = secondsEl.textContent = "00";
+    return;
+  }
+  daysEl.textContent = pad(Math.floor(diff / (1000 * 60 * 60 * 24)));
+  hoursEl.textContent = pad(Math.floor((diff / (1000 * 60 * 60)) % 24));
+  minutesEl.textContent = pad(Math.floor((diff / (1000 * 60)) % 60));
+  secondsEl.textContent = pad(Math.floor((diff / 1000) % 60));
 }
+
 updateCountdown();
 setInterval(updateCountdown, 1000);
 
-// مشاركة الرابط
-document.getElementById("share-btn").addEventListener("click", async () => {
-  const shareData = {
-    title: "دعوة خطوبة | كريم & رنيم",
-    text: "يسعدنا حضوركم ومشاركتنا فرحتنا",
-    url: window.location.href
-  };
+// ===== 2. التحكم في الأغنية (y.mp3) =====
+const audio = document.getElementById("bg-audio");
+const audioToggle = document.getElementById("audio-toggle");
+const audioLabel = document.getElementById("audio-label");
 
-  if (navigator.share) {
-    await navigator.share(shareData).catch(() => {});
-  } else if (navigator.clipboard) {
-    await navigator.clipboard.writeText(window.location.href);
-    alert("تم نسخ رابط الدعوة");
+function syncAudioUI(isPlaying) {
+  audioToggle.classList.toggle("is-playing", isPlaying);
+  audioToggle.setAttribute("aria-pressed", String(isPlaying));
+  audioLabel.textContent = isPlaying ? "إيقاف الموسيقى" : "تشغيل الموسيقى";
+}
+
+async function tryPlayAudio() {
+  try {
+    await audio.play();
+    syncAudioUI(true);
+    return true;
+  } catch {
+    syncAudioUI(false);
+    return false;
+  }
+}
+
+audioToggle.addEventListener("click", (e) => {
+  e.stopPropagation();
+  if (audio.paused) {
+    tryPlayAudio();
+  } else {
+    audio.pause();
+    syncAudioUI(false);
   }
 });
 
-// إرسال نموذج RSVP إلى Google Sheets
-const rsvpForm = document.getElementById("rsvp-form");
-const submitBtn = document.getElementById("submit-rsvp-btn");
-const feedbackEl = document.getElementById("rsvp-feedback");
+// ===== 3. حركة ظهور متناسقة مع السكرول =====
+const observer = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("visible");
+        observer.unobserve(entry.target);
+      }
+    });
+  },
+  { threshold: 0.14, rootMargin: "0px 0px -40px 0px" }
+);
 
-rsvpForm.addEventListener("submit", async (e) => {
-  e.preventDefault();
+function observeReveals(container = document) {
+  container.querySelectorAll(".reveal:not(.visible)").forEach((el) => observer.observe(el));
+}
 
-  if (!GOOGLE_SHEET_WEB_APP_URL || GOOGLE_SHEET_WEB_APP_URL.includes("YOUR_DEPLOYMENT_ID")) {
-    feedbackEl.textContent = "أضف رابط Google Apps Script أولاً في ملف script.js";
+// ===== 4. شاشة «افتح الدعوة» =====
+const envelopeGate = document.getElementById("envelope-gate");
+const openInviteBtn = document.getElementById("open-invite-btn");
+
+document.body.classList.add("gate-locked");
+
+openInviteBtn.addEventListener("click", async () => {
+  envelopeGate.classList.add("is-opened");
+  document.body.classList.remove("gate-locked");
+  await tryPlayAudio();
+
+  document.querySelectorAll(".hero .reveal").forEach((el) => {
+    requestAnimationFrame(() => el.classList.add("visible"));
+  });
+});
+
+// ===== 5. فتح الجزء الثاني + التعامل مع صورة y.jpg =====
+const openPartTwoBtn = document.getElementById("open-part-two");
+const partTwo = document.getElementById("part-two");
+const couplePhoto = document.getElementById("couple-photo");
+const photoFrame = document.getElementById("photo-frame");
+
+couplePhoto.addEventListener("error", () => {
+  photoFrame.hidden = true;
+});
+
+openPartTwoBtn.addEventListener("click", () => {
+  const isAlreadyOpen = !partTwo.hidden;
+  if (isAlreadyOpen) {
+    partTwo.scrollIntoView({ behavior: "smooth", block: "start" });
     return;
   }
 
-  const formData = new FormData(rsvpForm);
-  const payload = {
-    name: formData.get("name"),
-    status: formData.get("status"),
-    guests: formData.get("guests"),
-    note: formData.get("note"),
-    submittedAt: new Date().toISOString()
+  partTwo.hidden = false;
+  openPartTwoBtn.setAttribute("aria-expanded", "true");
+  observeReveals(partTwo);
+
+  requestAnimationFrame(() => {
+    partTwo.scrollIntoView({ behavior: "smooth", block: "start" });
+    partTwo.querySelectorAll(".details.reveal").forEach((el) => {
+      el.classList.add("visible");
+    });
+  });
+});
+
+// ===== 6. نموذج تأكيد الحضور RSVP + رسالة التهنئة =====
+const form = document.getElementById("rsvp-form");
+const guestNameInput = document.getElementById("guest-name");
+const guestWishInput = document.getElementById("guest-wish");
+const nameError = document.getElementById("name-error");
+const guestsCountField = document.getElementById("guests-count-field");
+const guestsCountInput = document.getElementById("guests-count");
+const decreaseBtn = document.getElementById("decrease-btn");
+const increaseBtn = document.getElementById("increase-btn");
+const attendanceRadios = document.querySelectorAll('input[name="attendance"]');
+
+const confirmationBox = document.getElementById("confirmation");
+const confirmTitle = document.getElementById("confirm-title");
+const confirmMessage = document.getElementById("confirm-message");
+const confirmWish = document.getElementById("confirm-wish");
+const editBtn = document.getElementById("edit-btn");
+
+function toggleGuestsField() {
+  const selected = document.querySelector('input[name="attendance"]:checked').value;
+  guestsCountField.style.display = selected === "نعم، سأحضر" ? "block" : "none";
+}
+
+attendanceRadios.forEach((radio) => radio.addEventListener("change", toggleGuestsField));
+
+decreaseBtn.addEventListener("click", () => {
+  const current = parseInt(guestsCountInput.value, 10) || 1;
+  if (current > 1) guestsCountInput.value = current - 1;
+});
+
+increaseBtn.addEventListener("click", () => {
+  const current = parseInt(guestsCountInput.value, 10) || 1;
+  if (current < 10) guestsCountInput.value = current + 1;
+});
+
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+
+  const name = guestNameInput.value.trim();
+  const wish = guestWishInput.value.trim();
+  const attendance = document.querySelector('input[name="attendance"]:checked').value;
+  const isAttending = attendance === "نعم، سأحضر";
+  const count = isAttending ? parseInt(guestsCountInput.value, 10) : 0;
+
+  if (name.length < 2) {
+    nameError.textContent = "يرجى كتابة الاسم الكامل.";
+    guestNameInput.focus();
+    return;
+  }
+  nameError.textContent = "";
+
+  const rsvpData = {
+    name,
+    attendance,
+    guestsCount: count,
+    wish,
+    submittedAt: new Date().toISOString(),
   };
 
-  submitBtn.disabled = true;
-  feedbackEl.textContent = "جاري إرسال الرد...";
+  localStorage.setItem("yazan_layan_rsvp", JSON.stringify(rsvpData));
+  console.log("RSVP Data (ready for Google Sheets):", rsvpData);
 
-  try {
-    // استخدام text/plain يقلل مشاكل CORS مع Apps Script Web App
-    await fetch(GOOGLE_SHEET_WEB_APP_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(payload)
-    });
-
-    feedbackEl.textContent = "تم تسجيل ردك بنجاح، شكرًا لمشاركتنا فرحتنا";
-    rsvpForm.reset();
-    launchConfetti();
-  } catch (err) {
-    feedbackEl.textContent = "حدث خطأ أثناء الإرسال، حاول مرة أخرى.";
-  } finally {
-    submitBtn.disabled = false;
+  confirmTitle.textContent = `شكراً لك يا ${name}`;
+  if (isAttending) {
+    const peopleText = count === 1 ? "شخص واحد" : `${count} أفراد`;
+    confirmMessage.textContent = `تم تسجيل حضورك (${peopleText}) بكل سرور. ننتظرك لمشاركتنا فرحتنا!`;
+  } else {
+    confirmMessage.textContent = "تم تسجيل اعتذارك، وسعداء بدعواتك الطيبة ليزن وليان.";
   }
+
+  if (wish) {
+    confirmWish.textContent = `«${wish}»`;
+    confirmWish.hidden = false;
+  } else {
+    confirmWish.hidden = true;
+  }
+
+  form.hidden = true;
+  confirmationBox.hidden = false;
+});
+
+editBtn.addEventListener("click", () => {
+  confirmationBox.hidden = true;
+  form.hidden = false;
 });
