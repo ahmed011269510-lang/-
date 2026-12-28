@@ -1,5 +1,5 @@
 // 1) ضع هنا رابط Web App الخاص بـ Google Apps Script بعد النشر
-const GOOGLE_SHEET_WEB_APP_URL = "https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec";
+const GOOGLE_SHEET_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzmbK_-twX4j8sYJ9pCMQ5vQg4AVnN_FmkgrDyu8UDbku7NJ24o8YI1-eXYkUIzO0nz/exec";
 
 // 2) عدّل تاريخ وساعة الخطوبة للعد التنازلي
 const EVENT_DATE = new Date("2027-05-15T20:00:00").getTime();
