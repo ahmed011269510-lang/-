@@ -292,17 +292,19 @@ body.gate-locked {
   color: var(--ink-muted);
 }
 
+/* صورة y.jpg الطولية */
 .photo-frame {
   margin: 28px auto 0;
-  max-width: 520px;
+  max-width: 390px;
   text-align: center;
 }
 
 .photo-frame img {
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 3 / 4;
   object-fit: cover;
+  object-position: center top;
   border-radius: 16px;
   border: 1px solid var(--line);
   padding: 8px;
@@ -747,6 +749,10 @@ textarea:focus {
 
   .invitation {
     padding: 40px 22px 32px;
+  }
+
+  .photo-frame {
+    max-width: 100%;
   }
 
   .details {
