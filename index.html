@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>دعوة خطوبة | كريم &amp; رنيم</title>
+
+  <!-- Google Fonts: Amiri للعناوين والأسماء، Cairo للنصوص -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet" />
+
+  <!-- AOS (Animate On Scroll) -->
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
+
+  <!-- Swiper.js لمعرض الصور -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+
+  <!-- ملف التنسيق الخاص -->
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <!-- شاشة افتتاحية (Hero / Lock Screen) -->
+  <section id="hero-gate" class="hero-gate">
+    <div class="hero-card" data-aos="fade-up">
+      <p class="eyebrow">يسرنا دعوتكم لمشاركتنا فرحتنا</p>
+      <!-- عدّل أسماء العروسين هنا -->
+      <h1 class="couple-names">كريم &amp; رنيم</h1>
+      <!-- عدّل تاريخ الخطوبة الظاهر هنا -->
+      <p class="hero-date">الجمعة · 15 مايو 2027</p>
+      <button id="open-invitation-btn" class="btn-primary" type="button">
+        <i data-lucide="sparkles"></i>
+        <span>افتح الدعوة</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- المحتوى الرئيسي للدعوة -->
+  <main id="invitation-content" class="invitation-content hidden">
+
+    <!-- زر التحكم بالصوت -->
+    <button id="audio-toggle-btn" class="audio-btn" type="button" aria-label="تشغيل أو كتم الموسيقى">
+      <i data-lucide="volume-x"></i>
+    </button>
+
+    <!-- ضع رابط ملف MP3 أو ارفعه بجانب الملفات باسم music.mp3 -->
+    <audio id="bg-music" loop preload="none">
+      <source src="music.mp3" type="audio/mpeg" />
+    </audio>
+
+    <!-- بانر البداية -->
+    <header class="banner">
+      <p class="eyebrow">دعوة خطوبة</p>
+      <h2 class="couple-names">كريم &amp; رنيم</h2>
+      <p class="subtitle">بقلوب يملؤها الحب والامتنان، ننتظر حضوركم ليكلل فرحتنا</p>
+    </header>
+
+    <!-- العداد التنازلي -->
+    <section class="section" data-aos="fade-up">
+      <h3 class="section-title">العد التنازلي للحفل</h3>
+      <div class="countdown-grid" id="countdown">
+        <div class="time-box"><span id="days">00</span><small>يوم</small></div>
+        <div class="time-box"><span id="hours">00</span><small>ساعة</small></div>
+        <div class="time-box"><span id="minutes">00</span><small>دقيقة</small></div>
+        <div class="time-box"><span id="seconds">00</span><small>ثانية</small></div>
+      </div>
+    </section>
+
+    <!-- بطاقة الموعد والمكان -->
+    <section class="section" data-aos="fade-up">
+      <div class="info-card">
+        <h3 class="section-title">الموعد والمكان</h3>
+        <div class="info-row">
+          <i data-lucide="calendar"></i>
+          <span>الجمعة 15 مايو 2027 — الساعة 8:00 مساءً</span>
+        </div>
+        <div class="info-row">
+          <i data-lucide="map-pin"></i>
+          <!-- عدّل اسم القاعة أو المكان هنا -->
+          <span>قاعة اللؤلؤة — الإسكندرية</span>
+        </div>
+        <div class="actions-row">
+          <!-- عدّل رابط خرائط جوجل هنا -->
+          <a class="btn-outline" href="https://maps.google.com/?q=Alexandria+Egypt" target="_blank" rel="noopener noreferrer">
+            <i data-lucide="navigation"></i>
+            <span>فتح في خرائط جوجل</span>
+          </a>
+          <button id="share-btn" class="btn-outline" type="button">
+            <i data-lucide="share-2"></i>
+            <span>مشاركة الدعوة</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- معرض الصور (Swiper) -->
+    <section class="section" data-aos="fade-up">
+      <h3 class="section-title">لحظاتنا</h3>
+      <div class="swiper mySwiper">
+        <div class="swiper-wrapper">
+          <!-- استبدل روابط الصور بصوركم الحقيقية أو ملفات داخل مجلد assets/ -->
+          <div class="swiper-slide">
+            <img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1000&q=80" alt="صورة 1" />
+          </div>
+          <div class="swiper-slide">
+            <img src="https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=1000&q=80" alt="صورة 2" />
+          </div>
+          <div class="swiper-slide">
+            <img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1000&q=80" alt="صورة 3" />
+          </div>
+        </div>
+        <div class="swiper-pagination"></div>
+      </div>
+    </section>
+
+    <!-- نموذج تأكيد الحضور (RSVP) المرتبط بـ Google Sheets -->
+    <section class="section" data-aos="fade-up">
+      <div class="info-card">
+        <h3 class="section-title">تأكيد الحضور (RSVP)</h3>
+        <form id="rsvp-form" class="rsvp-form">
+          <label for="guest-name">الاسم الكامل</label>
+          <input id="guest-name" name="name" type="text" required placeholder="اكتب اسمك هنا" />
+
+          <label for="guest-status">الحضور</label>
+          <select id="guest-status" name="status" required>
+            <option value="حضور">سأحضر بكل تأكيد</option>
+            <option value="اعتذار">أعتذر عن الحضور</option>
+          </select>
+
+          <label for="guest-count">عدد المرافقين</label>
+          <input id="guest-count" name="guests" type="number" min="1" max="10" value="1" />
+
+          <label for="guest-note">رسالة تهنئة</label>
+          <textarea id="guest-note" name="note" rows="3" placeholder="كلمة حلوة للعروسين..."></textarea>
+
+          <button id="submit-rsvp-btn" class="btn-primary" type="submit">
+            <i data-lucide="send"></i>
+            <span>إرسال الرد</span>
+          </button>
+
+          <p id="rsvp-feedback" class="rsvp-feedback" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- المكتبات عبر CDN -->
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <!-- ملف الجافاسكريبت الخاص -->
+  <script src="script.js"></script>
+</body>
+</html>
